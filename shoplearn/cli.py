@@ -155,7 +155,8 @@ def cmd_train(args: argparse.Namespace) -> int:
             epsilon=DEFAULT_EPSILON if args.epsilon is None else args.epsilon))
     train(ts, args.days)
     checkpoint.save(ts, args.out)
-    print(f"trained {args.days} days ({ts.days_trained} in total), wrote {args.out}")
+    unit = "day" if args.days == 1 else "days"
+    print(f"trained {args.days} {unit} ({ts.days_trained} in total), wrote {args.out}")
     return 0
 
 
