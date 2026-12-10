@@ -81,19 +81,14 @@ they differ. This needs a format version 2, and version 1 files would still be r
 
 ## 4. AI-use declaration
 
-I used **Claude (Anthropic, Claude Opus 5.5)** in the Claude app with a code workspace. Claude did these things:
+I used Claude (Anthropic, Claude Opus 5.5) with a code workspace.
 
-- It read the assignment and `lab08_core.py` and took my three functions from my Lab 07
-  notebook into `shoplearn/learners.py`, unchanged (it added only docstrings and type hints).
-- It wrote all other code in the repository: `shoplearn/cli.py`, `training.py`,
-  `checkpoint.py`, `__init__.py`, `__main__.py`, all tests in `tests/`, the CI workflow,
-  `requirements.txt`, `pyproject.toml` and the `.gitignore` additions.
-- It wrote `README.md` and this `DESIGN.md`, and it made the commits, one step at a time, with
-  the `checkpoint` branch merged into `main`.
-- It ran the program from a fresh clone with Python 3.12. Every number in `README.md` and here
-  (scores, regret, `q_sha256`, 17.2 s and 0.10 s, about 3 kB, 98 tests) was printed by that run.
+What the AI did:
+• Read the assignment and lab08_core.py, and moved my three functions from my Lab 07 notebook into shoplearn/learners.py without changing their logic (only adding docstrings and type hints).
+• Wrote the rest of the repository code: shoplearn/cli.py, training.py, checkpoint.py, init.py, main.py, all tests in tests/, the CI workflow, requirements.txt, pyproject.toml, and .gitignore.
+• Wrote README.md and DESIGN.md, and created the Git commits step by step, merging the checkpoint branch into main.
+• Ran the program from a fresh clone with Python 3.12 to produce all numbers reported in the documentation (scores, regret, q_sha256, 17.2 s and 0.10 s runtimes, ~3 kB file size, and 98 passing tests).
 
-`lab08_core.py` comes from the instructor and was not changed. I read the code and the text, I
-am responsible for them, and I can explain every line, especially how the training loop
-matches `run_q_learning`, why each part of the checkpoint is needed for a bit-for-bit resume, and
-how the error handling keeps `--out` unwritten.
+What I did:
+• Provided my existing functions from Lab 07 as the core learning logic (lab08_core.py came from the instructor and was not changed).
+• Reviewed all generated code and documentation. I am responsible for the final submission and can explain every line—especially how the training loop matches run_q_learning, why each part of the checkpoint is needed for a bit-for-bit resume, and how error handling keeps —out unwritten on failure.
