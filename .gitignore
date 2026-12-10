@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+*.egg-info/
+# checkpoints are outputs, not source
+*.ckpt
+checkpoints/
