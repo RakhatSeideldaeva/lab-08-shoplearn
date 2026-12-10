@@ -15,12 +15,13 @@ import sys
 
 import numpy as np
 
-from lab08_core import (describe_policy, greedy_policy, run_value_iteration, score_policy)
+from lab08_core import (compare_strategies, describe_policy, greedy_policy, run_value_iteration,
+                        score_policy)
 from shoplearn import GAMMA
 
 from shoplearn import checkpoint
 from shoplearn.checkpoint import CheckpointError
-from shoplearn.learners import bellman_backup
+from shoplearn.learners import bellman_backup, epsilon_greedy, q_update
 from shoplearn.training import (DEFAULT_ALPHA, DEFAULT_EPSILON, DEFAULT_HALF_LIFE, Settings,
                                 start, train)
 
@@ -49,6 +50,11 @@ def non_negative_int(text: str) -> int:
 def positive_int(text: str) -> int:
     """Integer >= 1 (days)."""
     return _integer(text, 1)
+
+
+def n_seeds_type(text: str) -> int:
+    """Integer >= 2 (a spread needs two runs)."""
+    return _integer(text, 2)
 
 
 def _number(text: str) -> float:
@@ -112,6 +118,15 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("evaluate", help="score the greedy policy of a checkpoint (one JSON object)")
     p.add_argument("file", metavar="FILE", help="checkpoint to evaluate")
     p.set_defaults(handler=cmd_evaluate)
+
+    p = sub.add_parser("compare", help="run the three routes of Lab 07 (one JSON object)")
+    p.add_argument("--fee", type=non_negative_int, required=True,
+                   help="delivery fee (order_fixed_cost), integer >= 0")
+    p.add_argument("--days", type=positive_int, required=True,
+                   help="days of experience for Q-learning, integer >= 1")
+    p.add_argument("--n-seeds", type=n_seeds_type, required=True, dest="n_seeds",
+                   help="seeds 0 .. K-1 for the two random routes, integer >= 2")
+    p.set_defaults(handler=cmd_compare)
     return parser
 
 
@@ -170,6 +185,24 @@ def evaluation(ts) -> dict:
 def cmd_evaluate(args: argparse.Namespace) -> int:
     """``evaluate``: print exactly one JSON object on standard output."""
     print(json.dumps(evaluation(checkpoint.load(args.file)), allow_nan=False))
+    return 0
+
+
+# Timing varies between runs; leaving it out keeps the output the same for the same command.
+_UNTIMED = ("route", "runs", "score_mean", "score_sd", "score_min", "score_max", "regret_mean",
+            "env_steps", "backups")
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    """``compare``: the three routes on one shop, printed as one JSON object."""
+    cmp = compare_strategies(
+        Settings(fee=args.fee, seed=0).params, GAMMA, backup=bellman_backup,
+        choose_action=epsilon_greedy, update=q_update, q_steps=args.days,
+        seeds=tuple(range(args.n_seeds)))
+    report = {"fee": args.fee, "days": args.days, "n_seeds": args.n_seeds,
+              "optimum": cmp.optimum,
+              "routes": [{k: row[k] for k in _UNTIMED} for row in cmp.rows()]}
+    print(json.dumps(report, allow_nan=False))
     return 0
 
 
