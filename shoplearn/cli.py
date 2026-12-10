@@ -15,15 +15,24 @@ import sys
 
 import numpy as np
 
-from lab08_core import (compare_strategies, describe_policy, greedy_policy, run_value_iteration,
-                        score_policy)
-from shoplearn import GAMMA
-
-from shoplearn import checkpoint
+from lab08_core import (
+    compare_strategies,
+    describe_policy,
+    greedy_policy,
+    run_value_iteration,
+    score_policy,
+)
+from shoplearn import GAMMA, checkpoint
 from shoplearn.checkpoint import CheckpointError
 from shoplearn.learners import bellman_backup, epsilon_greedy, q_update
-from shoplearn.training import (DEFAULT_ALPHA, DEFAULT_EPSILON, DEFAULT_HALF_LIFE, Settings,
-                                start, train)
+from shoplearn.training import (
+    DEFAULT_ALPHA,
+    DEFAULT_EPSILON,
+    DEFAULT_HALF_LIFE,
+    Settings,
+    start,
+    train,
+)
 
 
 class UsageError(Exception):

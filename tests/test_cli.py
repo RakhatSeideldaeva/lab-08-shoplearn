@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def run(*args, cwd=ROOT):
     """Run the program; return (exit code, stdout, stderr)."""
     done = subprocess.run([sys.executable, "-m", "shoplearn", *map(str, args)], cwd=cwd,
-                          capture_output=True, text=True, timeout=300)
+                          capture_output=True, text=True, timeout=300, check=False)
     return done.returncode, done.stdout, done.stderr
 
 
