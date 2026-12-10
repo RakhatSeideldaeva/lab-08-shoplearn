@@ -59,6 +59,13 @@ def to_dict(ts: TrainingState) -> dict[str, Any]:
     return {"format": FORMAT, "version": VERSION, "sha256": _digest(data), "data": data}
 
 
+def _umask() -> int:
+    """The process umask (reading it means setting it, so it is set back at once)."""
+    mask = os.umask(0)
+    os.umask(mask)
+    return mask
+
+
 def save(ts: TrainingState, path: str | os.PathLike[str]) -> None:
     """Write ``ts`` to ``path`` atomically: the file is either the old one or the complete new one.
 
@@ -75,6 +82,7 @@ def save(ts: TrainingState, path: str | os.PathLike[str]) -> None:
                 handle.write(text)
                 handle.flush()
                 os.fsync(handle.fileno())
+            os.chmod(tmp, 0o666 & ~_umask())  # mkstemp makes 0600; give a normal file's mode
             os.replace(tmp, target)
         except BaseException:
             Path(tmp).unlink(missing_ok=True)

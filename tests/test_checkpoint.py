@@ -168,3 +168,8 @@ def test_save_into_missing_folder(tmp_path):
 def test_save_leaves_no_temporary_files(saved):
     _, path = saved
     assert [p.name for p in path.parent.iterdir()] == [path.name]
+
+
+def test_checkpoint_has_a_normal_file_mode(saved):
+    _, path = saved
+    assert path.stat().st_mode & 0o644 == 0o644
