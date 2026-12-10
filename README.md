@@ -1,6 +1,6 @@
 # shoplearn — a Q-learning shop manager that remembers
 
-[![tests](https://github.com/RakhatSeideldaeva/lab-08-AI-course/actions/workflows/tests.yml/badge.svg)](https://github.com/RakhatSeideldaeva/lab-08-AI-course/actions/workflows/tests.yml)
+[![tests](https://github.com/RakhatSeideldaeva/lab-08-shoplearn/actions/workflows/tests.yml/badge.svg)](https://github.com/RakhatSeideldaeva/lab-08-shoplearn/actions/workflows/tests.yml)
 
 Lab 08 of the Reinforcement Learning course (Narxoz University). My Lab 07 learner is now a
 program: it learns an ordering policy for the one-product shop of `lab08_core.py`, saves what it
@@ -13,8 +13,8 @@ several sessions gives **exactly the same table** as training once, and the earl
 You need **Python 3.12** and **git**. From a terminal:
 
 ```bash
-git clone https://github.com/RakhatSeideldaeva/lab-08-AI-course.git
-cd lab-08-AI-course
+git clone https://github.com/RakhatSeideldaeva/lab-08-shoplearn.git
+cd lab-08-shoplearn
 python3.12 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
