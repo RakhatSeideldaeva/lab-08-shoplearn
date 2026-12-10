@@ -1,0 +1,34 @@
+name: tests
+
+on:
+  push:            # every push, on every branch
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run the tests
+        run: python -m pytest -v
+
+      - name: Smoke test of the README commands (two sessions must equal one)
+        run: |
+          python -m shoplearn train --fee 200 --days 3000 --seed 0 --out once.ckpt
+          python -m shoplearn train --fee 200 --days 1000 --seed 0 --out run.ckpt
+          python -m shoplearn train --fee 200 --days 2000 --seed 0 --resume run.ckpt --out run.ckpt
+          python -m shoplearn evaluate run.ckpt | tee run.json
+          python -m shoplearn evaluate once.ckpt > once.json
+          cmp run.json once.json
