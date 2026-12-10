@@ -8,11 +8,19 @@ standard error and no traceback, and ``--out`` is never written when anything fa
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import math
 import sys
 
+import numpy as np
+
+from lab08_core import (describe_policy, greedy_policy, run_value_iteration, score_policy)
+from shoplearn import GAMMA
+
 from shoplearn import checkpoint
 from shoplearn.checkpoint import CheckpointError
+from shoplearn.learners import bellman_backup
 from shoplearn.training import (DEFAULT_ALPHA, DEFAULT_EPSILON, DEFAULT_HALF_LIFE, Settings,
                                 start, train)
 
@@ -100,6 +108,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--epsilon", type=epsilon_type,
                    help=f"exploration, in [0, 1] (default {DEFAULT_EPSILON})")
     p.set_defaults(handler=cmd_train)
+
+    p = sub.add_parser("evaluate", help="score the greedy policy of a checkpoint (one JSON object)")
+    p.add_argument("file", metavar="FILE", help="checkpoint to evaluate")
+    p.set_defaults(handler=cmd_evaluate)
     return parser
 
 
@@ -129,6 +141,35 @@ def cmd_train(args: argparse.Namespace) -> int:
     train(ts, args.days)
     checkpoint.save(ts, args.out)
     print(f"trained {args.days} days ({ts.days_trained} in total), wrote {args.out}")
+    return 0
+
+
+def q_sha256(q: np.ndarray) -> str:
+    """Fingerprint of a Q table, as the README defines it."""
+    return hashlib.sha256(np.ascontiguousarray(q, dtype="<f8").tobytes()).hexdigest()
+
+
+def evaluation(ts) -> dict:
+    """The ``evaluate`` report of a training state, as a JSON-ready dict."""
+    params = ts.settings.params
+    policy = greedy_policy(ts.q, ts.mask, "Q-learning")
+    score = score_policy(params, policy, GAMMA)
+    optimum = run_value_iteration(params, GAMMA, bellman_backup).score
+    s = ts.settings
+    return {
+        "days_trained": ts.days_trained, "fee": s.fee, "seed": s.seed,
+        "score": score, "optimum": optimum, "regret": optimum - score,
+        "policy": [int(a) for a in policy.probs.argmax(axis=1)],
+        "q_sha256": q_sha256(ts.q),
+        "policy_description": describe_policy(policy),
+        "alpha": s.alpha, "half_life": "inf" if math.isinf(s.half_life) else s.half_life,
+        "epsilon": s.epsilon, "gamma": GAMMA,
+    }
+
+
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    """``evaluate``: print exactly one JSON object on standard output."""
+    print(json.dumps(evaluation(checkpoint.load(args.file)), allow_nan=False))
     return 0
 
 
